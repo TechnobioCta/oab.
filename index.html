@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Caça ao Tesouro – OAB 46</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    padding-bottom: 120px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0f172a;
+    color: #e5e7eb;
+}
+
+.app {
+    max-width: 420px;
+    margin: auto;
+    padding: 16px;
+}
+
+.card {
+    background: #1e293b;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+h1 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.label {
+    font-size: 13px;
+    color: #93c5fd;
+    margin-top: 14px;
+}
+
+ul {
+    padding-left: 18px;
+}
+
+li {
+    margin-bottom: 6px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    background: #22c55e;
+    color: #022c22;
+    font-weight: bold;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.feedback {
+    margin-top: 14px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <div class="card">
+        <h1 id="titulo"></h1>
+
+        <div class="label">📍 Pista</div>
+        <div id="pista"></div>
+
+        <div class="label">📚 Conteúdo-chave</div>
+        <ul id="conteudo"></ul>
+
+        <div class="label">⚔️ Desafio</div>
+        <div id="pergunta"></div>
+
+        <input id="resposta" placeholder="Digite sua resposta">
+        <button id="btnResponder">Responder</button>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+</div>
+
+<script>
+let fase = 0;
+
+// Proteção total para mobile (Safari, anônimo, WebView)
+try {
+    fase = Number(localStorage.getItem("fase")) || 0;
+} catch (e) {
+    fase = 0;
+}
+
+const fases = [
+{
+    titulo: "Direito Constitucional",
+    pista: "Onde nasce o poder e morre o abuso",
+    conteudo: [
+        "Direitos fundamentais",
+        "Controle de constitucionalidade",
+        "Poder constituinte"
+    ],
+    pergunta: "O controle difuso é feito por quem?",
+    respostas: ["qualquer juiz", "juiz"]
+},
+{
+    titulo: "Direito Administrativo",
+    pista: "O Estado manda, mas a lei manda mais",
+    conteudo: [
+        "Atos administrativos",
+        "Poderes da administração",
+        "Licitações"
+    ],
+    pergunta: "Atos ilegais devem ser anulados ou revogados?",
+    respostas: ["anulados"]
+},
+{
+    titulo: "Direito Civil",
+    pista: "Onde nascem contratos e obrigações",
+    conteudo: [
+        "Pessoas",
+        "Contratos",
+        "Responsabilidade civil"
+    ],
+    pergunta: "Responsabilidade objetiva exige culpa?",
+    respostas: ["não", "nao"]
+},
+{
+    titulo: "Ética da OAB",
+    pista: "Sem ética, não existe advocacia",
+    conteudo: [
+        "Estatuto da OAB",
+        "Código de Ética",
+        "Infrações disciplinares"
+    ],
+    pergunta: "Captação de clientela é permitida?",
+    respostas: ["não", "nao"]
+}
+];
+
+function carregar() {
+    if (fase >= fases.length) {
+        document.querySelector(".card").innerHTML = `
+            <h1>🏆 Tesouro Encontrado</h1>
+            <p>Você concluiu o jogo.</p>
+            <p>Aprovação não é dom. É método.</p>
+        `;
+        return;
+    }
+
+    const f = fases[fase];
+    document.getElementById("titulo").innerText = f.titulo;
+    document.getElementById("pista").innerText = f.pista;
+    document.getElementById("pergunta").innerText = f.pergunta;
+    document.getElementById("conteudo").innerHTML = "";
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("resposta").value = "";
+
+    f.conteudo.forEach(c => {
+        let li = document.createElement("li");
+        li.innerText = c;
+        document.getElementById("conteudo").appendChild(li);
+    });
+}
+
+function verificar() {
+    let r = document.getElementById("resposta").value.toLowerCase().trim();
+    let corretas = fases[fase].respostas;
+
+    let acertou = corretas.some(c => r.includes(c));
+
+    if (acertou) {
+        document.getElementById("feedback").innerText = "✅ Correto. Avançando...";
+        fase++;
+
+        try {
+            localStorage.setItem("fase", fase);
+        } catch (e) {}
+
+        setTimeout(carregar, 700);
+    } else {
+        document.getElementById("feedback").innerText = "❌ Errado. Leia o conteúdo e tente de novo.";
+    }
+}
+
+document.getElementById("btnResponder")
+    .addEventListener("click", verificar);
+
+carregar();
+</script>
+
+</body>
+</html>
